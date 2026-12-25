@@ -1,0 +1,527 @@
+/*
+ * Glass Cinema: a streaming-style theme for Jellyfin 12, built from the Glass Theme for Unraid.
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * Paste into Dashboard > Branding > Custom CSS code. Change the accent by adding this line below it:
+ *   :root { --gc-accent: #0091FF; }
+ */
+
+/* Inter, served from the Glass Theme repo; a copy installed on the device is used first */
+@font-face {
+    font-family: "Inter GC";
+    font-weight: 100 900;
+    font-display: swap;
+    src: local("Inter Variable"), url("https://cdn.jsdelivr.net/gh/kendoes-projects/Unraid-Glass-Theme@e90225df7ef339620e3bee93e81c2e99fe91ce1d/src/fonts/inter-latin-wght-normal.woff2") format("woff2");
+}
+
+/* ===== 1. Tokens ===== */
+:root {
+    --gc-accent: #DB2334;
+    --gc-bg-rgb: 10 10 12;
+    --gc-bg: rgb(var(--gc-bg-rgb));
+    --gc-solid: #FFF; /* main buttons, and the text on them */
+    --gc-on-solid: #000;
+    --gc-panel: #1C1C20;
+    --gc-line: rgba(255, 255, 255, .45);
+    --gc-text: #F2F2F4;
+    --gc-dim: #A6A6AD;
+    --gc-glass: rgba(36, 36, 40, .50);
+    --gc-glass-strong: rgba(30, 30, 34, .80);
+    --gc-fill: rgba(140, 140, 150, .22);
+    --gc-fill-hover: rgba(160, 160, 170, .34);
+    --gc-sep: rgba(255, 255, 255, .10);
+    --gc-sheen: linear-gradient(160deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .04) 30%, rgba(255, 255, 255, 0) 55%);
+    --gc-rim: inset 0 1px 0 0 rgba(255, 255, 255, .24), inset 0 0 0 1px rgba(255, 255, 255, .09);
+    --gc-pop: 0 2px 8px rgba(0, 0, 0, .4), 0 30px 80px rgba(0, 0, 0, .6);
+    --gc-blur: blur(28px) saturate(190%);
+    --gc-r-card: 10px;
+    --gc-r-md: 18px;
+    --gc-r-lg: 26px;
+    --gc-ease: cubic-bezier(.16, 1, .3, 1);
+    --gc-media-glass: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 55%), rgba(30, 30, 34, .62); /* sits on artwork, so it stays dark */
+    --gc-gutter: max(3.3vw, env(safe-area-inset-left));
+}
+
+/* Jellyfin's own variables, pointed at the tokens */
+:root:root,
+:root:root [data-theme] {
+    --jf-palette-primary-main: var(--gc-accent);
+    --jf-palette-primary-dark: color-mix(in srgb, var(--gc-accent) 78%, #000);
+    --jf-palette-primary-light: color-mix(in srgb, var(--gc-accent) 65%, var(--gc-text));
+    --jf-palette-primary-mainChannel: 140 140 150; /* hover and selected tints stay neutral */
+    --jf-palette-primary-contrastText: #fff;
+    --jf-palette-secondary-main: var(--gc-accent);
+    --jf-palette-secondary-contrastText: #fff;
+    --jf-palette-background-default: var(--gc-bg);
+    --jf-palette-background-paper: var(--gc-panel);
+    --jf-palette-text-primary: var(--gc-text);
+    --jf-palette-text-secondary: var(--gc-dim);
+    --jf-palette-divider: var(--gc-sep);
+    --jf-palette-AppBar-defaultBg: transparent;
+    --jf-palette-AppBar-transparentBg: transparent;
+    --jf-palette-Button-inheritContainedBg: var(--gc-fill);
+    --jf-palette-Button-inheritContainedHoverBg: var(--gc-fill-hover);
+    --jf-palette-SnackbarContent-bg: var(--gc-glass-strong);
+    --jf-card-borderRadius: var(--gc-r-card);
+}
+
+/* Light mode, switched by the sun/moon button in hero.js. The player stays dark. */
+:root[data-gc-mode="light"]:not(:has(#videoOsdPage:not(.hide))) {
+    color-scheme: light;
+    --gc-bg-rgb: 245 245 247;
+    --gc-text: #1D1D1F;
+    --gc-dim: #5A5A60;
+    --gc-solid: #1D1D1F;
+    --gc-on-solid: #FFF;
+    --gc-panel: #E6E6EA;
+    --gc-line: rgba(0, 0, 0, .4);
+    --gc-glass: rgba(255, 255, 255, .62);
+    --gc-glass-strong: rgba(250, 250, 252, .86);
+    --gc-fill: rgba(120, 120, 128, .18);
+    --gc-fill-hover: rgba(120, 120, 128, .32);
+    --gc-sep: rgba(0, 0, 0, .12);
+    --gc-sheen: linear-gradient(160deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 55%);
+    --gc-rim: inset 0 1px 0 0 rgba(255, 255, 255, .8), inset 0 0 0 1px rgba(0, 0, 0, .08);
+    --gc-pop: 0 2px 8px rgba(0, 0, 0, .08), 0 24px 60px rgba(0, 0, 0, .18);
+    --jf-palette-action-active: rgba(0, 0, 0, .6);
+    --jf-palette-action-hover: rgba(0, 0, 0, .06);
+    --jf-palette-action-selected: rgba(0, 0, 0, .1);
+    --jf-palette-action-disabled: rgba(0, 0, 0, .3);
+    --jf-palette-FilledInput-bg: rgba(0, 0, 0, .06);
+    --jf-palette-FilledInput-hoverBg: rgba(0, 0, 0, .1);
+    --jf-palette-common-onBackgroundChannel: 0 0 0;
+}
+
+/* Most logos are white, so they get a dark edge on the light page */
+:root[data-gc-mode="light"] :is(.detailLogo, .gc-hero-title img) { filter: drop-shadow(0 0 1px rgba(0, 0, 0, .8)) drop-shadow(0 2px 10px rgba(0, 0, 0, .65)) !important; }
+
+html, body, button, input, select, textarea,
+[class*="MuiTypography"], [class*="MuiButton-root"], [class*="MuiMenuItem"], [class*="MuiInputBase"], [class*="MuiChip"], [class*="MuiForm"] {
+    font-family: "Inter GC", "Inter", "Noto Sans", system-ui, sans-serif !important;
+}
+html { color: var(--gc-text); }
+* { scrollbar-color: var(--gc-fill-hover) transparent; }
+
+/* Skip the video page: Jellyfin makes the background see-through there */
+.backgroundContainer:not(.withBackdrop) {
+    background:
+        radial-gradient(60vw 45vh at 85% -5%, color-mix(in srgb, var(--gc-accent) 16%, transparent), transparent 70%),
+        radial-gradient(50vw 50vh at 0% 100%, rgba(94, 92, 230, .10), transparent 70%),
+        var(--gc-bg);
+}
+
+/* ===== 2. Glass surfaces ===== */
+.MuiMenu-paper, .MuiPopover-paper, .MuiDialog-paper, .MuiAutocomplete-paper,
+.dialog:not(.dialog-fullscreen), .actionSheet, .toast, .upNextDialog, .syncPlayMenu {
+    background: var(--gc-sheen), var(--gc-glass-strong) !important;
+    -webkit-backdrop-filter: var(--gc-blur);
+    backdrop-filter: var(--gc-blur);
+    border-radius: var(--gc-r-md) !important;
+    box-shadow: var(--gc-rim), var(--gc-pop) !important;
+}
+.MuiMenu-list { padding: 6px !important; }
+.MuiMenu-list .MuiMenuItem-root,
+.actionSheetMenuItem {
+    border-radius: 12px !important;
+    transition: background .2s;
+}
+.actionSheetContent { padding: 6px !important; }
+.actionSheetMenuItem:hover { background: var(--gc-fill) !important; }
+.formDialogHeader, .formDialogFooter { background: transparent !important; }
+.dialog-fullscreen { background: var(--gc-bg) !important; }
+.dialogBackdropOpened { opacity: .6; }
+
+/* Buttons and fields */
+.raised, .emby-button.raised, .MuiButton-contained:not(.MuiButton-containedPrimary):not(.MuiButton-containedError) {
+    background: var(--gc-fill);
+    border-radius: 999px;
+    color: var(--gc-text);
+    box-shadow: var(--gc-rim);
+    transition: background .2s, transform .2s var(--gc-ease);
+}
+.raised:hover { background: var(--gc-fill-hover); }
+.raised.button-submit { background: var(--gc-accent); color: #fff; }
+.raised.button-submit:hover { background: var(--jf-palette-primary-dark); }
+.raised.button-delete { background: #C62828; color: #fff; }
+.emby-input, .emby-textarea, .emby-select-withcolor {
+    background: rgba(118, 118, 128, .24) !important;
+    border: 1px solid transparent !important;
+    border-radius: 12px !important;
+    color: var(--gc-text) !important;
+    padding: .7em .9em !important;
+}
+.emby-input:focus, .emby-textarea:focus, .emby-select-withcolor:focus { border-color: var(--gc-line) !important; }
+.emby-select-withcolor > option { background: var(--gc-panel); color: var(--gc-text); }
+.paperList, .visualCardBox, .MuiAccordion-root {
+    background: var(--gc-sheen), var(--gc-glass) !important;
+    border-radius: var(--gc-r-md) !important;
+    box-shadow: var(--gc-rim) !important;
+    overflow: hidden;
+}
+
+.MuiLink-root { color: var(--jf-palette-primary-light) !important; }
+
+/* One focus ring everywhere, for keyboards */
+.layout-desktop :is(a, button, input, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--gc-text) !important;
+    outline-offset: 3px;
+}
+
+/* ===== 3. Top bar: clear over artwork, frosted once you scroll ===== */
+.MuiAppBar-root {
+    background: linear-gradient(rgb(var(--gc-bg-rgb) / .85), rgb(var(--gc-bg-rgb) / .62) 60%, rgb(var(--gc-bg-rgb) / 0)) !important;
+    box-shadow: none !important;
+    transition: none !important;
+}
+.MuiAppBar-root.MuiAppBar-colorDefault {
+    background: var(--gc-glass-strong) !important;
+    -webkit-backdrop-filter: var(--gc-blur);
+    backdrop-filter: var(--gc-blur);
+    box-shadow: inset 0 -1px 0 var(--gc-sep) !important;
+}
+.MuiAppBar-root .MuiToolbar-root {
+    padding-left: var(--gc-gutter) !important;
+    padding-right: var(--gc-gutter) !important;
+}
+.MuiAppBar-root .MuiStack-root > .MuiButton-sizeMedium {
+    color: var(--gc-text);
+    opacity: .82;
+    font-weight: 500;
+    background: none !important;
+}
+.MuiAppBar-root .MuiStack-root > .MuiButton-sizeMedium:hover { opacity: 1; }
+.MuiAppBar-root .MuiStack-root > .MuiButton-sizeMedium.MuiButton-colorPrimary { opacity: 1; font-weight: 700; }
+.MuiAppBar-root .MuiStack-root > .MuiButton-sizeMedium > .MuiButton-startIcon { display: none; }
+.MuiAppBar-root .MuiAvatar-root { border-radius: 8px; background: var(--gc-accent); color: #fff; }
+
+/* Library toolbar buttons */
+.MuiAppBar-root .MuiButtonGroup-root { box-shadow: none; }
+.MuiAppBar-root .MuiButton-contained {
+    background: var(--gc-fill) !important;
+    color: var(--gc-text) !important;
+    border-color: var(--gc-sep) !important;
+    box-shadow: none !important;
+}
+.MuiAppBar-root .MuiButton-contained:hover { background: var(--gc-fill-hover) !important; }
+
+/* Drawer on phones */
+.MuiDrawer-paper {
+    background: var(--gc-sheen), var(--gc-glass-strong) !important;
+    -webkit-backdrop-filter: var(--gc-blur);
+    backdrop-filter: var(--gc-blur);
+}
+.MuiDrawer-paper .MuiListItemButton-root { border-radius: 12px; margin: 2px 8px; }
+.MuiDrawer-paper .Mui-selected { background: var(--gc-accent) !important; color: #fff !important; }
+.MuiDrawer-paper .Mui-selected .MuiListItemIcon-root { color: inherit; }
+
+/* Classic layout header */
+.skinHeader-withBackground:not(.osdHeader) { background: var(--gc-glass-strong); -webkit-backdrop-filter: var(--gc-blur); backdrop-filter: var(--gc-blur); }
+
+/* ===== 4. Rows and cards ===== */
+.sectionTitle { font-weight: 700; letter-spacing: -.015em; color: var(--gc-text); }
+.sectionTitle-cards, .sectionTitleContainer-cards .sectionTitle { font-size: 1.3em; margin-bottom: .1em; }
+.homeSectionsContainer .verticalSection { margin-bottom: .6em; }
+.itemsContainer.scrollSlider > .card > .cardBox { margin-right: .55em; }
+
+.cardText, .cardTextCentered, .cardTextCentered > .textActionButton { text-align: start !important; }
+.cardText-first { font-weight: 500; padding-top: .55em; color: var(--gc-text); }
+.cardText-secondary { color: var(--gc-dim); }
+.cardBox:not(.visualCardBox) .cardPadder { background: var(--gc-panel); box-shadow: none; }
+[class*="defaultCardBackground"] { background: var(--gc-sheen), var(--gc-panel); color: var(--gc-dim); }
+
+/* Library tiles are shortcuts, so they sit smaller than the titles */
+.layout-desktop .card[data-type="CollectionFolder"].overflowBackdropCard { width: 13vw; }
+.layout-desktop .card[data-type="CollectionFolder"] .cardImageIcon { font-size: 3em; }
+
+/* Hover: the card lifts and a glass strip holds its actions */
+@media (hover: hover) and (pointer: fine) {
+    .layout-desktop .card.card-hoverable .cardBox { transition: transform .35s var(--gc-ease); }
+    .layout-desktop .card.card-hoverable:is(:hover, :focus-within) { contain: none; position: relative; z-index: 5; }
+    .layout-desktop .card.card-hoverable:is(:hover, :focus-within) .cardBox { transform: scale(1.07); contain: none; }
+    .layout-desktop .card.card-hoverable:is(:hover, :focus-within) .cardImageContainer { box-shadow: 0 0 0 1px rgba(255, 255, 255, .22); }
+    .layout-desktop .emby-scroller:has(.card-hoverable:is(:hover, :focus-within)) { z-index: 2; }
+}
+.layout-desktop .cardOverlayContainer { background: linear-gradient(transparent 35%, rgba(0, 0, 0, .55)); }
+.layout-desktop .cardOverlayContainer .cardOverlayButton-br {
+    left: auto !important;
+    right: 8px !important;
+    bottom: 14px;
+    padding: 2px;
+    background: var(--gc-media-glass);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+    border-radius: 999px;
+    box-shadow: var(--gc-rim);
+}
+.layout-desktop .cardOverlayButton-br .cardOverlayButton { color: #fff; border-radius: 50%; margin: 0; padding: 0; }
+.layout-desktop .cardOverlayButton-br .cardOverlayButtonIcon { width: 28px !important; height: 28px !important; font-size: 17px !important; }
+.layout-desktop .cardOverlayContainer .cardOverlayButton:hover { background: rgba(255, 255, 255, .16); }
+.layout-desktop .cardOverlayContainer > .cardOverlayFab-primary {
+    background: #fff !important;
+    color: #000;
+    border-radius: 50%;
+    font-size: 105%;
+    top: 42%;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .45);
+}
+.layout-desktop .cardOverlayContainer > .cardOverlayFab-primary .cardOverlayButtonIcon { background: none !important; color: #000; }
+.layout-desktop .cardOverlayContainer > .cardOverlayFab-primary:hover { transform: scale(1.12); }
+
+/* Progress and badges */
+.itemProgressBar { background: rgba(255, 255, 255, .28); height: 4px; border-radius: 4px; overflow: hidden; }
+.itemProgressBarForeground, .itemLinearProgress .MuiLinearProgress-bar { background: var(--gc-accent) !important; }
+.itemLinearProgress { background: rgba(255, 255, 255, .28) !important; }
+.cardScalable .innerCardFooter { left: 8px; right: 8px; bottom: 5px; max-width: none; border-radius: 4px; }
+[class*="mdl-spinner__layer"], .mdl-spinner__layer { border-color: var(--gc-accent) !important; }
+.playedIndicator, .countIndicator {
+    background: rgba(20, 20, 24, .78) !important;
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22);
+}
+.playstatebutton-icon-played, .ratingbutton-icon-withrating { color: var(--jf-palette-primary-light) !important; }
+.emby-scrollbuttons-button { background: var(--gc-fill) !important; border-radius: 50%; margin: 0 3px; }
+
+/* ===== 5. Title pages ===== */
+/* Desktop: the artwork is Jellyfin's full-window backdrop, faded so text stays readable */
+.backgroundContainer.withBackdrop {
+    opacity: 1;
+    background:
+        linear-gradient(0deg, var(--gc-bg) 3%, rgb(var(--gc-bg-rgb) / .74) 34%, rgb(var(--gc-bg-rgb) / .1) 72%),
+        linear-gradient(90deg, rgb(var(--gc-bg-rgb) / .94) 0%, rgb(var(--gc-bg-rgb) / .64) 36%, rgb(var(--gc-bg-rgb) / .1) 74%);
+}
+[dir="rtl"] .backgroundContainer.withBackdrop {
+    background:
+        linear-gradient(0deg, var(--gc-bg) 3%, rgb(var(--gc-bg-rgb) / .74) 34%, rgb(var(--gc-bg-rgb) / .1) 72%),
+        linear-gradient(270deg, rgb(var(--gc-bg-rgb) / .94) 0%, rgb(var(--gc-bg-rgb) / .64) 36%, rgb(var(--gc-bg-rgb) / .1) 74%);
+}
+.itemDetailPage .detailPageWrapperContainer { background: none !important; }
+
+/* Phones: Jellyfin puts the artwork at the top of the page instead */
+.layout-mobile .itemBackdrop { height: 46vh !important; margin-top: -64px !important; }
+.layout-mobile .itemBackdrop::before { background: linear-gradient(0deg, var(--gc-bg) 2%, transparent 55%, rgb(var(--gc-bg-rgb) / .45)) !important; }
+
+.detailRibbon { background: none !important; }
+
+.itemMiscInfo { color: var(--gc-text); font-weight: 500; }
+.mediaInfoOfficialRating { border: 1px solid var(--gc-line); border-radius: 4px; padding: .05em .4em; }
+
+/* Buttons: Play is a white pill with its label, the rest are glass circles */
+.mainDetailButtons { gap: .55em; flex-wrap: wrap; }
+.mainDetailButtons .detailButton {
+    background: var(--gc-sheen), var(--gc-glass);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+    color: var(--gc-text);
+    border-radius: 999px;
+    box-shadow: var(--gc-rim);
+    width: 3.1em;
+    height: 3.1em;
+    padding: 0 !important;
+    transition: background .2s, transform .25s var(--gc-ease);
+}
+.mainDetailButtons .detailButton:hover { background: var(--gc-sheen), var(--gc-fill-hover); transform: scale(1.06); }
+.mainDetailButtons .detailButton-icon { font-size: 1.45em !important; }
+.mainDetailButtons .btnPlay {
+    width: auto;
+    padding: 0 1.7em 0 1.2em !important;
+    background: var(--gc-solid);
+    color: var(--gc-on-solid);
+    box-shadow: none;
+}
+.mainDetailButtons .btnPlay:hover { background: color-mix(in srgb, var(--gc-solid) 86%, var(--gc-on-solid)); color: var(--gc-on-solid); }
+.mainDetailButtons .btnPlay .detailButton-content { flex-direction: row; }
+.mainDetailButtons .btnPlay::after { content: attr(title); font-weight: 700; margin-inline-start: .35em; }
+.mainDetailButtons .btnPlay { flex-direction: row; }
+
+/* Movies, shows, seasons, episodes and collections: artwork first, no poster.
+   People, albums and books keep their picture. */
+.layout-desktop .itemDetailPage:has(.detailImageContainer .cardImageIcon:is(.movie, .tv, .folder, .video_library)) { padding-top: 15vh !important; }
+.layout-desktop .itemDetailPage:has(.detailImageContainer .cardImageIcon:is(.movie, .tv, .folder, .video_library)) :is(.itemBackdrop, .detailImageContainer) { display: none; }
+.layout-desktop .itemDetailPage:has(.detailImageContainer .cardImageIcon:is(.movie, .tv, .folder, .video_library)) .detailLogo {
+    display: block;
+    position: static;
+    width: min(34vw, 520px);
+    height: 21vh;
+    margin: 0 var(--gc-gutter) 1.2em;
+    background-position: left bottom;
+    filter: drop-shadow(0 4px 18px rgba(0, 0, 0, .5));
+}
+.layout-desktop .itemDetailPage:has(.detailImageContainer .cardImageIcon:is(.movie, .tv, .folder, .video_library)) .detailRibbon {
+    display: block;
+    height: auto;
+    margin: 0;
+    padding: 0 var(--gc-gutter);
+}
+.layout-desktop .itemDetailPage:has(.detailImageContainer .cardImageIcon:is(.movie, .tv, .folder, .video_library)) :is(.itemName, .parentName) { letter-spacing: -.02em; }
+.layout-desktop .itemDetailPage:has(.detailImageContainer .cardImageIcon:is(.movie, .tv, .folder, .video_library)) h1:is(.itemName, .parentName) { font-size: 2.6em; font-weight: 800; }
+.layout-desktop .itemDetailPage:has(.detailImageContainer .cardImageIcon:is(.movie, .tv, .folder, .video_library)) .detailPagePrimaryContent { padding: 0 var(--gc-gutter); }
+.layout-desktop .itemDetailPage:has(.detailImageContainer .cardImageIcon:is(.movie, .tv, .folder, .video_library)) :is(.overview, .tagline, .itemGenres) { max-width: 44em; }
+.layout-desktop .itemDetailPage:has(.detailImageContainer .cardImageIcon:is(.movie, .tv, .folder, .video_library)) .trackSelections { max-width: 34em; }
+[dir="rtl"] .itemDetailPage .detailLogo { background-position: right bottom !important; }
+
+/* The logo is the title, so the text title is kept for screen readers only */
+.layout-desktop .itemDetailPage:has(.detailLogo:not(.hide)):has(.detailImageContainer .cardImageIcon:is(.movie, .tv, .folder, .video_library)) h1:is(.itemName.parentNameLast, .parentName) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.overview { color: var(--gc-text); line-height: 1.55; }
+.tagline { color: var(--gc-dim); font-weight: 500; }
+.detailsGroupItem .label, .trackSelections .selectLabel { color: var(--gc-dim); }
+.detailTrackSelect { background-color: rgba(118, 118, 128, .24); border-radius: 10px; border: 0; padding: .45em .8em; }
+
+/* Story first, then the audio and subtitle pickers */
+.detailSection { display: flex; flex-direction: column; }
+.detailSection > * { min-width: 0; }
+.detailSectionContent { order: -1; }
+.trackSelections { margin: .4em 0 1em; }
+.trackSelections .selectContainer { align-items: center; }
+
+/* Episode lists */
+.itemDetailPage .listItem.listItem-largeImage {
+    border-radius: var(--gc-r-md);
+    padding: .8em;
+    margin: 0;
+    transition: background .2s;
+}
+.itemDetailPage .listItem.listItem-largeImage + .listItem.listItem-largeImage { margin-top: .3em; }
+.itemDetailPage .listItem.listItem-largeImage:hover { background: var(--gc-sheen), var(--gc-glass); box-shadow: var(--gc-rim); }
+.listItemImage-large { border-radius: var(--gc-r-card); overflow: hidden; }
+.itemDetailPage .listItem-largeImage .listItemBodyText:first-child { font-weight: 600; font-size: 1.08em; color: var(--gc-text); }
+.listItemImageButton { background: rgba(20, 20, 24, .55) !important; border: 1.5px solid #fff; color: #fff; opacity: 0; transition: opacity .2s; }
+.listItem:is(:hover, :focus-within) .listItemImageButton { opacity: 1; }
+@media (hover: none) { .listItemImageButton { opacity: 1; } }
+.personCard .cardScalable :is(.cardPadder, .cardImageContainer, .cardOverlayContainer, .blurhash-canvas) { border-radius: var(--gc-r-card); }
+
+/* ===== 6. Player ===== */
+.videoOsdBottom { background: linear-gradient(0deg, rgba(0, 0, 0, .7), transparent); padding: 7em 1.6em 1.6em; box-sizing: border-box; }
+.osdControls {
+    max-width: 1180px;
+    padding: 1em 1.4em .8em;
+    background: var(--gc-sheen), rgba(28, 28, 32, .58);
+    -webkit-backdrop-filter: var(--gc-blur);
+    backdrop-filter: var(--gc-blur);
+    border-radius: var(--gc-r-lg);
+    box-shadow: var(--gc-rim), var(--gc-pop);
+}
+.osdTitle { font-weight: 700; letter-spacing: -.01em; }
+.osdHeader { background: linear-gradient(rgba(0, 0, 0, .7), transparent) !important; }
+.videoOsdBottom .paper-icon-button-light:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+.mdl-slider-background-lower { background: var(--gc-accent) !important; }
+.mdl-slider-background-flex { height: 4px; margin-top: -2px; border-radius: 4px; }
+.mdl-slider::-webkit-slider-thumb { background: #fff !important; box-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+.mdl-slider::-moz-range-thumb { background: #fff !important; }
+.upNextDialog { border-radius: var(--gc-r-lg) !important; }
+
+/* Music bar */
+.appfooter .nowPlayingBar { background: var(--gc-sheen), var(--gc-glass-strong); -webkit-backdrop-filter: var(--gc-blur); backdrop-filter: var(--gc-blur); box-shadow: var(--gc-rim); }
+.appfooter { background: transparent; }
+
+/* ===== 7. Sign-in ===== */
+#loginPage > div {
+    width: min(92vw, 420px);
+    box-sizing: border-box;
+    margin: auto;
+    padding: 1.8em 2em 1.2em !important;
+    background: var(--gc-sheen), var(--gc-glass);
+    -webkit-backdrop-filter: var(--gc-blur);
+    backdrop-filter: var(--gc-blur);
+    border-radius: 34px;
+    box-shadow: var(--gc-rim), var(--gc-pop);
+}
+#loginPage h1 { margin: .2em 0 .8em !important; font-size: 1.7em; font-weight: 800; letter-spacing: -.02em; }
+#loginPage .manualLoginForm > .padded-left { padding: 0; }
+#loginPage .raised { margin: .5em 0; padding: .85em 1em; }
+#loginPage #divUsers .card { width: 8em; }
+#loginPage .cardText { text-align: center !important; }
+#loginPage .readOnlyContent .raised { background: none; box-shadow: none; color: var(--gc-dim); margin: 0; }
+#loginPage .readOnlyContent .raised:hover { color: var(--gc-text); background: var(--gc-fill); }
+
+/* ===== 8. Featured title (drawn by hero.js, the optional add-on) ===== */
+.gc-hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: min(82vh, 56vw);
+    margin: -64px 0 -5vh;
+    padding: 0 var(--gc-gutter) 13vh;
+    box-sizing: border-box;
+    animation: gc-in .7s var(--gc-ease) both;
+}
+.gc-hero + .sections { position: relative; z-index: 1; }
+.gc-hero-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+    -webkit-mask-image: linear-gradient(#000 55%, transparent);
+    mask-image: linear-gradient(#000 55%, transparent);
+}
+.gc-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(var(--gc-bg-rgb) / .85), rgb(var(--gc-bg-rgb) / .4) 38%, transparent 66%);
+    -webkit-mask-image: linear-gradient(#000 55%, transparent);
+    mask-image: linear-gradient(#000 55%, transparent);
+}
+[dir="rtl"] .gc-hero::after { transform: scaleX(-1); }
+.gc-hero-body { position: relative; z-index: 1; max-width: min(38em, 46vw); }
+.gc-hero-title { margin: 0 0 .5em; font-size: clamp(2.2em, 4.6vw, 4.6em); line-height: 1; font-weight: 800; letter-spacing: -.03em; }
+.gc-hero-title img { display: block; max-width: min(100%, 460px); max-height: 24vh; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 4px 18px rgba(0, 0, 0, .5)); }
+.gc-hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4em 1em; margin: 0 0 .8em; font-weight: 500; color: var(--gc-text); }
+.gc-hero-rating { border: 1px solid var(--gc-line); border-radius: 4px; padding: .05em .4em; }
+.gc-hero-text { margin: 0 0 1.4em; line-height: 1.5; color: var(--gc-text); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.gc-hero-actions { display: flex; flex-wrap: wrap; gap: .7em; }
+.gc-hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .45em;
+    min-height: 46px;
+    padding: 0 1.5em 0 1.15em;
+    border: 0;
+    border-radius: 999px;
+    font-size: 1.05em;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--gc-text);
+    background: var(--gc-sheen), var(--gc-glass);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+    box-shadow: var(--gc-rim);
+    transition: background .2s, transform .25s var(--gc-ease);
+}
+.gc-hero-btn:hover { transform: scale(1.04); background: var(--gc-sheen), var(--gc-fill-hover); }
+.gc-hero-play { background: var(--gc-solid); color: var(--gc-on-solid); box-shadow: none; }
+.gc-hero-play:hover { background: color-mix(in srgb, var(--gc-solid) 86%, var(--gc-on-solid)); }
+@keyframes gc-in { from { opacity: 0; } }
+
+/* ===== 9. Phones, TVs and accessibility ===== */
+@media (max-width: 600px) {
+    .mainDetailButtons { gap: .4em; flex-wrap: nowrap; }
+    .mainDetailButtons .detailButton { width: 2.7em; height: 2.7em; flex-shrink: 0; }
+    .mainDetailButtons .btnPlay { width: auto; padding: 0 1.2em 0 .8em !important; }
+    .card[data-type="CollectionFolder"].overflowBackdropCard { width: 40vw; }
+    .card[data-type="CollectionFolder"] .cardImageIcon { font-size: 3em; }
+    .gc-hero { min-height: 70vh; padding-bottom: 9vh; }
+    .gc-hero-body { max-width: 100%; }
+    .gc-hero-title img { max-width: 70vw; max-height: 18vh; }
+    .gc-hero::after { background: linear-gradient(transparent 25%, rgb(var(--gc-bg-rgb) / .7) 65%, transparent); transform: none !important; }
+    .osdControls { padding: .7em .7em .4em; border-radius: var(--gc-r-md); }
+    .videoOsdBottom { padding: 5em .6em max(.6em, env(safe-area-inset-bottom)); }
+}
+
+/* TV chips struggle with blur, so TVs get solid panels */
+.layout-tv { --gc-blur: none; --gc-glass: rgba(34, 34, 38, .94); --gc-glass-strong: #1E1E22; }
+@media (prefers-reduced-transparency: reduce) {
+    :root:root:root { --gc-blur: none; --gc-glass: var(--gc-panel); --gc-glass-strong: var(--gc-panel); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .gc-hero, .card .cardBox, .detailButton, .gc-hero-btn { animation: none !important; transition: none !important; }
+    .layout-desktop .card.card-hoverable:is(:hover, :focus-within) .cardBox { transform: none; }
+}
