@@ -43,6 +43,7 @@ Add this below the theme in the Custom CSS code box:
 
 ## Good to know
 
+- LG and Samsung TVs get a simpler version: solid panels instead of blur, no featured title, and a white outline on the selected card.
 - Works in browsers and in apps that show Jellyfin's web pages. Android TV, Roku and Swiftfin draw their own screens and ignore custom CSS. Jellyfin 12's admin Dashboard ignores it too.
 - The Inter font loads from the public Glass Theme repo through jsDelivr. Without internet access, the font falls back to Jellyfin's.
 - To undo everything, empty the Custom CSS code box and remove the script.

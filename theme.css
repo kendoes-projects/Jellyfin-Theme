@@ -518,6 +518,16 @@ html { color: var(--gc-text); }
 
 /* TV chips struggle with blur, so TVs get solid panels */
 .layout-tv { --gc-blur: none; --gc-glass: rgba(34, 34, 38, .94); --gc-glass-strong: #1E1E22; }
+/* Older TV browsers lack color-mix(), so TVs get plain colours */
+:root:root.layout-tv {
+    --jf-palette-primary-dark: #AB1B29;
+    --jf-palette-primary-light: #E46B78;
+}
+.layout-tv .backgroundContainer:not(.withBackdrop) { background: var(--gc-bg); }
+/* A highlight you can see from the couch */
+.layout-tv .card:focus .cardScalable { border-radius: var(--gc-r-card); box-shadow: 0 0 0 4px #fff; }
+.layout-tv .mainDetailButtons { gap: 1.1em; }
+
 @media (prefers-reduced-transparency: reduce) {
     :root:root:root { --gc-blur: none; --gc-glass: var(--gc-panel); --gc-glass-strong: var(--gc-panel); }
 }
